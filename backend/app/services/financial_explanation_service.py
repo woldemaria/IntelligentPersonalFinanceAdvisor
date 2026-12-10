@@ -1,0 +1,266 @@
+
+from decimal import Decimal, InvalidOperation
+from typing import Any
+
+
+def _to_decimal(value: Any) -> Decimal | None:
+    """Safely convert a value to Decimal."""
+
+    if value is None:
+        return None
+
+    try:
+        return Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError):
+        return None
+
+
+def _format_amount(value: Any) -> str:
+    """Format a financial amount for readable explanations."""
+
+    amount = _to_decimal(value)
+
+    if amount is None:
+        return "unavailable"
+
+    return f"{amount:,.2f}"
+
+
+def _format_percentage(value: Any) -> str:
+    """Convert a decimal ratio into a percentage."""
+
+    ratio = _to_decimal(value)
+
+    if ratio is None:
+        return "unavailable"
+
+    return f"{ratio * Decimal('100'):.1f}%"
+
+
+def explain_financial_recommendation(
+    recommendation: dict[str, Any],
+    financial_data: dict[str, Any],
+) -> dict[str, Any]:
+    """
+    Explain a financial recommendation using available indicators.
+
+    The explanation is based on the rule that generated the
+    recommendation and the financial data supplied to the service.
+    """
+
+    if not isinstance(recommendation, dict):
+        raise ValueError("recommendation must be a dictionary.")
+
+    if not isinstance(financial_data, dict):
+        raise ValueError("financial_data must be a dictionary.")
+
+    rule = recommendation.get("rule")
+
+    explanations = {
+        "expenses_exceed_income": {
+            "indicator": "Income versus expenses",
+            "reason": (
+                "Your recorded expenses exceed your recorded income. "
+                "This indicates negative cash flow."
+            ),
+            "action": (
+                "Review your expenses, reduce avoidable spending, "
+                "and create a budget based on reliable income."
+            ),
+        },
+        "high_expense_ratio": {
+            "indicator": "Expense-to-income ratio",
+            "reason": (
+                "Your expenses consume at least 90% of your recorded "
+                "income, leaving limited room for savings and unexpected "
+                "expenses."
+            ),
+            "action": (
+                "Review spending categories and identify expenses "
+                "that can be reduced."
+            ),
+        },
+        "low_monthly_savings_rate": {
+            "indicator": "Monthly savings rate",
+            "reason": (
+                "Your calculated monthly savings rate is below 10%. "
+                "This means a relatively small share of monthly income "
+                "remains after monthly expenses."
+            ),
+            "action": (
+                "Review monthly expenses and set a realistic savings "
+                "target."
+            ),
+        },
+        "low_emergency_fund_coverage": {
+            "indicator": "Emergency-fund coverage",
+            "reason": (
+                "Your recorded savings are below the estimated target "
+                "of three months of monthly expenses."
+            ),
+            "action": (
+                "Build an emergency reserve gradually and keep it "
+                "available for unexpected expenses."
+            ),
+        },
+        "outstanding_debt": {
+            "indicator": "Outstanding debt",
+            "reason": (
+                "Your financial records show an outstanding debt "
+                "balance."
+            ),
+            "action": (
+                "Review outstanding balances, interest rates, and "
+                "repayment schedules."
+            ),
+        },
+        "budget_exceeded": {
+            "indicator": "Budget utilization",
+            "reason": (
+                "Your recorded budget spending has reached or exceeded "
+                "the allocated budget."
+            ),
+            "action": (
+                "Review recent transactions and adjust spending "
+                "against the remaining budget."
+            ),
+        },
+        "high_budget_utilization": {
+            "indicator": "Budget utilization",
+            "reason": (
+                "You have used at least 90% of your allocated budget."
+            ),
+            "action": (
+                "Monitor remaining expenses and avoid unnecessary "
+                "purchases."
+            ),
+        },
+        "general_financial_guidance": {
+            "indicator": "Overall financial position",
+            "reason": (
+                "No specific financial risk was identified from "
+                "the available indicators."
+            ),
+            "action": (
+                "Continue tracking income, expenses, savings, "
+                "and financial goals."
+            ),
+        },
+    }
+
+    explanation = explanations.get(
+        rule,
+        {
+            "indicator": "Financial review",
+            "reason": (
+                "This recommendation was generated by the financial "
+                "analysis engine using the available financial records."
+            ),
+            "action": recommendation.get(
+                "recommended_action",
+                "Review your financial information.",
+            ),
+        },
+    ).copy()
+
+    supporting_indicators = {}
+
+    if rule in (
+        "expenses_exceed_income",
+        "high_expense_ratio",
+    ):
+        income = _to_decimal(financial_data.get("total_income"))
+        expenses = _to_decimal(financial_data.get("total_expenses"))
+
+        supporting_indicators = {
+            "total_income": _format_amount(income),
+            "total_expenses": _format_amount(expenses),
+        }
+
+        if income is not None and income > 0 and expenses is not None:
+            supporting_indicators["expense_ratio"] = (
+                _format_percentage(expenses / income)
+            )
+
+    elif rule == "low_monthly_savings_rate":
+        supporting_indicators = {
+            "monthly_income": _format_amount(
+                financial_data.get("monthly_income")
+            ),
+            "monthly_expenses": _format_amount(
+                financial_data.get("monthly_expenses")
+            ),
+            "monthly_savings_rate": _format_percentage(
+                financial_data.get("monthly_savings_rate")
+            ),
+        }
+
+    elif rule == "low_emergency_fund_coverage":
+        savings = _to_decimal(financial_data.get("total_saved"))
+        expenses = _to_decimal(
+            financial_data.get("monthly_expenses")
+        )
+
+        supporting_indicators = {
+            "total_saved": _format_amount(savings),
+            "monthly_expenses": _format_amount(expenses),
+        }
+
+        if savings is not None and expenses is not None and expenses > 0:
+            coverage = savings / expenses
+
+            supporting_indicators["coverage_months"] = (
+                f"{coverage:.1f}"
+            )
+
+            supporting_indicators["target_months"] = "3"
+
+    elif rule == "outstanding_debt":
+        supporting_indicators = {
+            "total_outstanding": _format_amount(
+                financial_data.get("total_outstanding")
+            ),
+        }
+
+    elif rule in (
+        "budget_exceeded",
+        "high_budget_utilization",
+    ):
+        supporting_indicators = {
+            "budget_utilization": _format_percentage(
+                financial_data.get("budget_utilization")
+            ),
+        }
+
+    return {
+        "rule": rule,
+        "indicator": explanation["indicator"],
+        "reason": explanation["reason"],
+        "recommended_action": recommendation.get(
+            "recommended_action",
+            explanation["action"],
+        ),
+        "next_step": explanation["action"],
+        "supporting_indicators": supporting_indicators,
+    }
+
+
+def explain_financial_recommendations(
+    recommendations: list[dict[str, Any]],
+    financial_data: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Explain a collection of financial recommendations."""
+
+    if not isinstance(recommendations, list):
+        raise ValueError("recommendations must be a list.")
+
+    return [
+        {
+            **recommendation,
+            "explanation": explain_financial_recommendation(
+                recommendation,
+                financial_data,
+            ),
+        }
+        for recommendation in recommendations
+    ]

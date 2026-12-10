@@ -1,0 +1,97 @@
+.app-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  min-height: 82px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 32px;
+  border-bottom: 1px solid #e5edf5;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+}
+
+.navbar-page-title span {
+  color: #0d9488;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.navbar-page-title h2 {
+  margin: 4px 0 0;
+  color: #172554;
+  font-size: 1.15rem;
+}
+
+.navbar-actions,
+.navbar-user {
+  display: flex;
+  align-items: center;
+}
+
+.navbar-actions {
+  gap: 24px;
+}
+
+.navbar-user {
+  gap: 11px;
+}
+
+.navbar-avatar {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #123b78, #0d9488);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.navbar-user-details strong,
+.navbar-user-details span {
+  display: block;
+}
+
+.navbar-user-details strong {
+  color: #172554;
+  font-size: 0.82rem;
+}
+
+.navbar-user-details span {
+  max-width: 190px;
+  overflow: hidden;
+  margin-top: 4px;
+  color: #94a3b8;
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+}
+
+.navbar-logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid #dbe4f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.navbar-logout:hover {
+  border-color: #0d9488;
+  background: #f0fdfa;
+  color: #087e83;
+}
+
+.navbar-logout span {
+  font-size: 1rem;
+}

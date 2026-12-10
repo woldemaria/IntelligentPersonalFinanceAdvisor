@@ -1,0 +1,73 @@
+# ==============================
+# SECRETS AND ENVIRONMENT FILES
+# ==============================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+config/secrets*
+
+# ==============================
+# PYTHON BACKEND
+# ==============================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==============================
+# FRONTEND
+# ==============================
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+
+# ==============================
+# DATABASE AND USER DATA
+# ==============================
+*.db
+*.sqlite
+*.sqlite3
+instance/
+uploads/
+user_data/
+backups/
+
+# ==============================
+# LOGS
+# ==============================
+*.log
+logs/
+
+# ==============================
+# IDE AND SYSTEM
+# ==============================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local backups
+*.backup
+*.bak
+*~
+
+# Development backup files
+*-backup
+*.before-*
+
+# Empty generated datasets (regenerate with project scripts)
+backend/data/synthetic_*.csv
