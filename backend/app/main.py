@@ -15,6 +15,9 @@ from app.services.recurring_transaction_scheduler import (
 
 logger = logging.getLogger(__name__)
 
+# Validate security settings before starting the API.
+settings.validate_production_security()
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

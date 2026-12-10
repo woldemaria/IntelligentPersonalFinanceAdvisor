@@ -14,3 +14,7 @@ numpy
 joblib
 pytest
 httpx
+
+PyJWT>=2.8,<3
+pwdlib[argon2]>=0.2,<1
+APScheduler>=3.10,<4

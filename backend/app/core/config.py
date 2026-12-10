@@ -123,9 +123,9 @@ class Settings(BaseSettings):
         """Reject insecure production configuration."""
 
         if self.ENVIRONMENT == "production":
-            if len(self.secret_key_value) < 32:
+            if len(self.JWT_SECRET_KEY.strip()) < 32:
                 raise ValueError(
-                    "Production signing secret must contain at least 32 characters."
+                    "Production JWT_SECRET_KEY must contain at least 32 characters."
                 )
 
             if self.DEBUG:
@@ -133,11 +133,10 @@ class Settings(BaseSettings):
                     "DEBUG must be False in production."
                 )
 
-            if self.FRONTEND_URL.startswith("http://"):
+            if not self.FRONTEND_URL.startswith("https://"):
                 raise ValueError(
                     "Production FRONTEND_URL must use HTTPS."
                 )
-
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
